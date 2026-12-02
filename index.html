@@ -71,7 +71,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}.wee
 </section>
 
 <section class="card">
-  <details open>
+  <details>
     <summary>🎯 Índices Mínimos do TAF — CFO CBMPB & PMPB</summary>
     <p class="muted" style="font-size:12px;margin:6px 0">Etapa intelectual: ENEM 2026 • TAF eliminatório realizado em dois dias.</p>
 
@@ -437,7 +437,7 @@ function render() {
     det.className = 'card week';
 
     const hasToday = weekDays.some(d => d.date.toDateString() === todayStr);
-    det.open = hasToday || (wIdx === 0 && !days.some(d => d.date.toDateString() === todayStr));
+    det.open = hasToday;
 
     const sum = document.createElement('summary');
     const firstD = fmt(weekDays[0].date);
