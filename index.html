@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172033">
+<title>Meu TAF — CFO CBMPB & PMPB 2027</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#687386;--line:#e4e8ef;--accent:#2457d6;--ok:#168653;--soft:#edf2ff;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#172033;color:#fff;padding:22px 16px 18px}header h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:#cbd3e1;font-size:13px}
+main{max-width:780px;margin:auto;padding:14px 12px 56px}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin:0 0 12px;box-shadow:0 2px 8px #14213d08}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted)}small{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea,button{font:inherit}input[type=date],input[type=text],select,textarea{width:100%;border:1px solid #ccd4e0;border-radius:9px;padding:10px;background:#fff;color:var(--ink)}textarea{min-height:70px;resize:vertical}
+button{border:0;border-radius:10px;background:var(--accent);color:white;padding:9px 12px;font-weight:650;cursor:pointer;font-size:13px}
+button:disabled{opacity:0.45;cursor:not-allowed}
+button.secondary{background:#edf0f5;color:#263247}
+button.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #fde68a}
+button.danger{background:var(--danger-bg);color:var(--danger)}
+button.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f5f7fb;border-radius:10px;padding:10px}.stat b{font-size:19px;display:block}.progress{height:8px;background:#e8ecf3;border-radius:10px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--ok);width:0}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.day.done{border-color:#9bd4b8;background:#f5fcf8}
+.day.sunday{background:#f8fafc;border-style:dashed}
+.day h3{font-size:15px;margin:0;text-transform:capitalize}
+.day .desc{white-space:pre-wrap;margin:9px 0;color:#39465a;font-size:14px}
+.day textarea{margin-top:8px}
+.tag{font-size:11px;font-weight:700;color:#3555a4;background:var(--soft);padding:4px 8px;border-radius:20px}
+.tag.rest{color:#475569;background:#e2e8f0}
+.tag.sim{color:#9a3412;background:#ffedd5}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin-top:6px;cursor:pointer}
+.check input{width:19px;height:19px;accent-color:var(--ok)}
+.actions-bar{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+details summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}.week{margin:12px 0}.week h2{font-size:17px;margin:0 0 8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1;min-width:110px}.hidden{display:none!important}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#172033;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.2);z-index:999;opacity:0;pointer-events:none;transition:opacity 0.25s}
+.toast.show{opacity:1}
+.bench-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+.bench-item{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.bench-item strong{display:block;color:var(--ink);margin-bottom:3px}
+.bench-item span{color:#475569;display:block}
+.bench-title{margin:10px 0 4px;font-size:13px;font-weight:700;color:var(--ink)}
+@media(min-width:600px){
+  .days-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .day{margin:0}.days-grid .day{height:100%}
+  .bench-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meu TAF • CFO 2027</h1>
+  <p>Planejamento inteligente • CBMPB & PMPB (Domingos livres)</p>
+</header>
+<main>
+
+<section class="card">
+ <div class="row between"><strong>Configurações do plano</strong><span class="tag">12 Semanas • 72 Sessões</span></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div>
+     <label for="start">Data de início</label>
+     <input id="start" type="date">
+   </div>
+   <div>
+     <label for="tafDate">Data prevista do TAF (opcional)</label>
+     <input id="tafDate" type="date">
+   </div>
+ </div>
+ <label for="goal">Meta / Observação do Edital</label>
+ <input id="goal" type="text" placeholder="Ex.: CFO CBMPB + PMPB 2027 — ENEM 2026 / TAF em 2 dias">
+ <p class="muted" id="countdown" style="font-size:12px;margin:8px 0 0;font-weight:600;color:var(--accent)"></p>
+</section>
+
+<section class="card">
+  <details>
+    <summary>🎯 Índices Mínimos do TAF — CFO CBMPB & PMPB</summary>
+    <p class="muted" style="font-size:12px;margin:6px 0">Etapa intelectual: ENEM 2026 • TAF eliminatório realizado em dois dias.</p>
+
+    <div class="bench-title">Corpo de Bombeiros (CBMPB) — 20 vagas (16 ampla / 4 negros)</div>
+    <div class="bench-grid">
+      <div class="bench-item">
+        <strong>Barra fixa (Masc) / Suspensão (Fem)</strong>
+        <span>• Masc: 7 repetições</span>
+        <span>• Fem: 15 segundos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Corrida de 50 metros</strong>
+        <span>• Masc: até 9 segundos</span>
+        <span>• Fem: até 10 segundos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Corrida de 1.600 metros</strong>
+        <span>• Masc: até 7min40s</span>
+        <span>• Fem: até 9 minutos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Abdominal remador (1 min)</strong>
+        <span>• Masc: 40 repetições em 1 min</span>
+        <span>• Fem: 35 repetições em 1 min</span>
+      </div>
+      <div class="bench-item">
+        <strong>Natação 100 metros</strong>
+        <span>• Masc: até 2min10s</span>
+        <span>• Fem: até 2min20s</span>
+      </div>
+    </div>
+
+    <div class="bench-title">Polícia Militar (PMPB) — 30 vagas (24 ampla / 6 negros)</div>
+    <div class="bench-grid">
+      <div class="bench-item">
+        <strong>Barra fixa (Masc) / Suspensão (Fem)</strong>
+        <span>• Masc: 5 repetições* (conferir divergência entre quadro do item 12.20.2.1 e Anexo II)</span>
+        <span>• Fem: 10 segundos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Corrida de 100 metros</strong>
+        <span>• Masc: até 15 segundos</span>
+        <span>• Fem: até 19 segundos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Corrida de 2.400 metros</strong>
+        <span>• Masc: até 12 minutos</span>
+        <span>• Fem: até 14 minutos</span>
+      </div>
+      <div class="bench-item">
+        <strong>Abdominal remador (1 min)</strong>
+        <span>• Masc: 35 repetições em 1 min</span>
+        <span>• Fem: 30 repetições em 1 min</span>
+      </div>
+      <div class="bench-item">
+        <strong>Salto em distância</strong>
+        <span>• Masc: 3,70 metros</span>
+        <span>• Fem: 2,90 metros</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="card">
+ <div class="stats">
+  <div class="stat"><small>Concluídos</small><b id="doneCount">0</b></div>
+  <div class="stat"><small>Treinos no ciclo</small><b id="totalCount">72</b></div>
+  <div class="stat"><small>Progresso</small><b id="percent">0%</b></div>
+ </div><div class="progress"><span id="bar"></span></div>
+ <p class="muted" id="range" style="font-size:12px;margin:9px 0 0"></p>
+</section>
+
+<section class="card">
+ <div class="row between">
+   <strong>Controles de Agenda</strong>
+   <select id="filter" style="width:auto;max-width:170px">
+     <option value="all">Mostrar todos</option>
+     <option value="pending">Pendentes</option>
+     <option value="done">Concluídos</option>
+   </select>
+ </div>
+ <div class="toolbar" style="margin-top:10px">
+   <button class="secondary" id="todayBtn">📍 Ir para Hoje</button>
+   <button class="secondary" id="expandBtn">📂 Abrir/Recolher</button>
+   <button class="warn" id="undoBtn" disabled>↩️ Desfazer</button>
+ </div>
+ <div class="toolbar" style="margin-top:8px">
+   <button class="secondary" id="exportBtn">💾 Exportar backup</button>
+   <button class="secondary" id="importBtn">📥 Importar backup</button>
+   <button class="danger" id="resetBtn">🗑️ Resetar plano</button>
+   <input type="file" id="importFile" accept=".json" class="hidden">
+ </div>
+</section>
+
+<div id="calendar"></div>
+
+<section class="card">
+ <strong>Diário Geral & Evolução de Marcas</strong>
+ <textarea id="generalNotes" placeholder="Registre aqui seus recordes pessoais (PRs), peso corporal, dores articulares, tempos e ajustes para o CFO 2027..."></textarea>
+ <small>Salvamento automático local no dispositivo.</small>
+</section>
+
+<section class="card">
+ <strong>Diretrizes de Segurança</strong>
+ <p class="muted" style="font-size:13px;margin-bottom:0">Os <b>domingos são sempre bloqueados para descanso</b>. Nunca treine barra fixa até a falha concêntrica diariamente para evitar epicondilite (dor no cotovelo). Em caso de dor aguda na canela (canelite), ombro ou quadril, utilize a função "Adiar 1 dia" ou "Trocar c/ próximo" para priorizar recuperação.</p>
+</section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY = 'meuTAF_CFO2027_v2';
+
+const baseWorkouts = [
+  ["Barra (7+ / 5+) + Remador (40/35)", "Barra fixa (pegada pronada): 4×5–8 reps (meta mínima CBMPB 7 / PMPB 5+; deixe 1–2 reps na reserva).\nRemada curvada ou australiana: 3×10.\nAbdominal remador cronometrado: 3×30–40 reps em 1 min (alvo 40 CBMPB / 35 PMPB).\nPrancha isométrica: 3×40 s."],
+  ["Velocidade (50m/100m) + Salto", "Aquecimento 12 min + mobilidade dinâmica.\nEducativos de corrida: 3×20 m.\nTiros de velocidade: 4×50 m (alvo ≤9s) + 3×100 m (alvo ≤15s, descanso 2 min entre tiros).\nSalto em distância: 4×3 saltos técnicos (alvo 3,70 m)."],
+  ["Natação 100m + Core", "Aquecimento: 100 m crawl leve.\nRitmo e resistência: 6×50 m + 2×100 m em ritmo de prova (alvo ≤2min10s nos 100 m, descanso 45–60s).\nFinalização: 100 m solto.\nCore: Prancha lateral 3×30 s/lado + abdominal remador 2×25 reps."],
+  ["Força de Pernas + Impulsão", "Agachamento livre ou goblet: 4×8.\nAfundo ou passada: 3×10 cada perna.\nMesa flexora / Stiff: 3×12.\nPanturrilha em pé: 4×15.\nImpulsão horizontal / vertical: 4×4 saltos focando projeção à frente."],
+  ["Corrida 1.600m e 2.400m", "Aquecimento 5 min trote leve.\nBloco principal: 1.600 m em ritmo progressivo (alvo ≤7min40s) + trote/caminhada 3 min + ritmo contínuo de 2.400 m (alvo ≤12min).\nDesaquecimento: 5 min caminhada + alongamento de panturrilha/posterior."],
+  ["Técnica Específica + Rec. Ativa", "Sessão regenerativa (sem fadiga):\n20 min bicicleta ergométrica ou caminhada leve.\nPrática técnica de saída de 50m/100m, virada de natação ou pegada limpa na barra (3×3 reps rápidas).\nMobilidade de ombros, tornozelos, quadril e coluna."]
+];
+
+const phases = [
+  "Sem 1 • Base: adaptação articular, técnica de barra, salto e nado.",
+  "Sem 2 • Base: consolidar volume aeróbico (1.600m e 2.400m) sem falha muscular.",
+  "Sem 3 • Base: ganhar consistência nos 6 estímulos semanais.",
+  "Sem 4 • Choque Leve + Mini-Simulado (testar 1.600m/2.400m e barra sem exaustão).",
+  "Sem 5 • Desenvolvimento: progressão de tempo nos 50m (≤9s) e 100m (≤15s).",
+  "Sem 6 • Desenvolvimento: aumentar repetições na barra e remador (1 min).",
+  "Sem 7 • Desenvolvimento: sustentação de pace nos 1.600m, 2.400m e 100m nado.",
+  "Sem 8 • Simulado Parcial (avaliar índices CBMPB e PMPB em 2 dias).",
+  "Sem 9 • Específica: séries no ritmo exato dos índices mínimos.",
+  "Sem 10 • Específica: corrigir ponto fraco (natação 100m, barra, salto ou corrida).",
+  "Sem 11 • Polimento: reduzir volume em 30%, manter velocidade e explosão.",
+  "Sem 12 • Polimento Final: treinos curtos, foco total em descanso e sono."
+];
+
+let state = { start: '', tafDate: '', goal: '', notes: '', queue: [] };
+let undoStack = [];
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function buildDefaultQueue() {
+  const q = [];
+  for (let w = 0; w < 12; w++) {
+    for (let d = 0; d < 6; d++) {
+      let title = baseWorkouts[d][0];
+      let desc = baseWorkouts[d][1] + '\n\n📌 ' + phases[w];
+      let isSim = false;
+
+      if (w === 3 && d === 4) {
+        title = "Mini-Simulado (1.600m / 2.400m)";
+        desc = "Teste controlado de corrida: registre o tempo de 1.600 m (alvo ≤7min40s) e de 2.400 m (alvo ≤12min) e anote abaixo.\n\n📌 " + phases[w];
+        isSim = true;
+      }
+      if (w === 7 && (d === 0 || d === 2 || d === 4)) {
+        title = "Simulado CFO (" + (d === 0 ? "Barra/Remador" : d === 2 ? "Natação 100m" : "50m/100m/1.6k/2.4k") + ")";
+        desc = "Simulação em condições próximas ao dia do TAF (respeitando ordem e descanso). Registre seus tempos/reps abaixo!\n\n📌 " + phases[w];
+        isSim = true;
+      }
+      if (w >= 8 && d === 4) {
+        desc = "Específico Corrida: Aquecimento 10 min + 3×800 m no ritmo de 2.400 m (≤12min) + 2×400 m no ritmo de 1.600 m (≤7min40s), intervalo 2 min.\n\n📌 " + phases[w];
+      }
+      if (w >= 8 && d === 2) {
+        desc = "Específico Natação 100m: Aquecimento 100 m + 3×100 m (buscando ≤2min10s, descanso 2 min) + 2×50 m ritmo forte.\n\n📌 " + phases[w];
+      }
+      if (w === 11) {
+        desc = "Polimento (Volume Reduzido): Faça apenas 50% das séries planejadas, com movimentos explosivos e descanso completo. Preserve energia.\n\n📌 " + phases[w];
+      }
+
+      q.push({
+        id: `w${w}_d${d}`,
+        title,
+        text: desc,
+        done: false,
+        result: '',
+        skippedDays: 0,
+        isSim
+      });
+    }
+  }
+  return q;
+}
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    state = { ...state, ...s };
+  } catch (e) {}
+  if (!state.queue || !state.queue.length) {
+    state.queue = buildDefaultQueue();
+  }
+}
+
+function save() {
+  state.start = document.getElementById('start').value;
+  state.tafDate = document.getElementById('tafDate').value;
+  state.goal = document.getElementById('goal').value;
+  state.notes = document.getElementById('generalNotes').value;
+  localStorage.setItem(KEY, JSON.stringify(state));
+  updateStats();
+  updateCountdown();
+}
+
+function pushUndo() {
+  undoStack.push(JSON.stringify(state.queue));
+  if (undoStack.length > 20) undoStack.shift();
+  document.getElementById('undoBtn').disabled = false;
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  state.queue = JSON.parse(undoStack.pop());
+  document.getElementById('undoBtn').disabled = undoStack.length === 0;
+  save();
+  render();
+  showToast('Último adiamento/troca desfeito.');
+}
+
+function parseDateInput(val) {
+  if (!val) return null;
+  const [y, m, d] = val.split('-').map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+function parseStartDate() {
+  return parseDateInput(state.start || document.getElementById('start').value) || new Date();
+}
+
+function fmt(d) {
+  return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+
+function fmtFull(d) {
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function updateCountdown() {
+  const el = document.getElementById('countdown');
+  const taf = parseDateInput(state.tafDate);
+  if (!taf) {
+    el.textContent = '';
+    return;
+  }
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const diffDays = Math.ceil((taf - today) / (1000 * 60 * 60 * 24));
+  if (diffDays > 0) {
+    const weeks = Math.floor(diffDays / 7);
+    el.textContent = `⏳ Faltam ${diffDays} dias (${weeks} semanas) para a data prevista do TAF (${fmtFull(taf)}).`;
+  } else if (diffDays === 0) {
+    el.textContent = `🔥 Hoje é o dia previsto do TAF! Boa prova!`;
+  } else {
+    el.textContent = `Data informada já passou (${fmtFull(taf)}).`;
+  }
+}
+
+function pushWorkoutForward(qIndex) {
+  pushUndo();
+  state.queue[qIndex].skippedDays = (state.queue[qIndex].skippedDays || 0) + 1;
+  save();
+  render();
+  showToast('Treino adiado em 1 dia útil (domingos mantidos livres).');
+}
+
+function swapWithNext(qIndex) {
+  let nextIdx = -1;
+  for (let i = qIndex + 1; i < state.queue.length; i++) {
+    if (!state.queue[i].done) {
+      nextIdx = i;
+      break;
+    }
+  }
+  if (nextIdx === -1) {
+    showToast('Não há próximo treino pendente para trocar.');
+    return;
+  }
+  pushUndo();
+
+  const curr = state.queue[qIndex];
+  const next = state.queue[nextIdx];
+
+  [curr.title, next.title] = [next.title, curr.title];
+  [curr.text, next.text] = [next.text, curr.text];
+  [curr.result, next.result] = [next.result, curr.result];
+  [curr.isSim, next.isSim] = [next.isSim, curr.isSim];
+
+  save();
+  render();
+  showToast(`Trocado: "${curr.title}" veio para este dia.`);
+}
+
+function generateCalendarDays() {
+  const startDate = parseStartDate();
+  const calendarDays = [];
+  let currentDate = new Date(startDate);
+  let qIdx = 0;
+
+  const skips = state.queue.map(item => item.skippedDays || 0);
+
+  while (qIdx < state.queue.length) {
+    const isSunday = currentDate.getDay() === 0;
+
+    if (isSunday) {
+      calendarDays.push({
+        date: new Date(currentDate),
+        type: 'sunday'
+      });
+    } else if (skips[qIdx] > 0) {
+      skips[qIdx]--;
+      calendarDays.push({
+        date: new Date(currentDate),
+        type: 'postponed',
+        qIdx: qIdx
+      });
+    } else {
+      calendarDays.push({
+        date: new Date(currentDate),
+        type: 'workout',
+        qIdx: qIdx,
+        workout: state.queue[qIdx]
+      });
+      qIdx++;
+    }
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  while (currentDate.getDay() !== 1) {
+    calendarDays.push({
+      date: new Date(currentDate),
+      type: currentDate.getDay() === 0 ? 'sunday' : 'extra_rest'
+    });
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  return calendarDays;
+}
+
+function render() {
+  const root = document.getElementById('calendar');
+  root.innerHTML = '';
+  const days = generateCalendarDays();
+
+  const weeks = [];
+  let currentWeek = [];
+  days.forEach((dayObj, i) => {
+    currentWeek.push(dayObj);
+    if (dayObj.date.getDay() === 0 || i === days.length - 1) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  });
+
+  const todayStr = new Date().toDateString();
+
+  weeks.forEach((weekDays, wIdx) => {
+    const det = document.createElement('details');
+    det.className = 'card week';
+
+    const hasToday = weekDays.some(d => d.date.toDateString() === todayStr);
+    det.open = hasToday;
+
+    const sum = document.createElement('summary');
+    const firstD = fmt(weekDays[0].date);
+    const lastD = fmt(weekDays[weekDays.length - 1].date);
+    const doneInWeek = weekDays.filter(d => d.type === 'workout' && d.workout.done).length;
+    const totalInWeek = weekDays.filter(d => d.type === 'workout').length;
+    sum.textContent = `Semana ${wIdx + 1} (${firstD} a ${lastD}) • ${doneInWeek}/${totalInWeek} concluídos`;
+    det.appendChild(sum);
+
+    const grid = document.createElement('div');
+    grid.className = 'days-grid';
+
+    weekDays.forEach(dayObj => {
+      const box = document.createElement('article');
+      const isToday = dayObj.date.toDateString() === todayStr;
+      const dateLabel = fmt(dayObj.date) + (isToday ? ' • HOJE' : '');
+
+      if (dayObj.type === 'sunday' || dayObj.type === 'extra_rest') {
+        box.className = 'day sunday';
+        box.dataset.status = 'rest';
+        box.innerHTML = `
+          <div>
+            <div class="row between">
+              <h3>${dateLabel}</h3>
+              <span class="tag rest">DESCANSO</span>
+            </div>
+            <div class="desc muted">Domingo livre obrigatório. Recuperação muscular, sono e hidratação.</div>
+          </div>
+        `;
+      } else if (dayObj.type === 'postponed') {
+        box.className = 'day sunday';
+        box.dataset.status = 'rest';
+        box.innerHTML = `
+          <div>
+            <div class="row between">
+              <h3>${dateLabel}</h3>
+              <span class="tag rest">ADIADO</span>
+            </div>
+            <div class="desc muted">Treino empurrado para o próximo dia útil (domingos preservados).</div>
+          </div>
+        `;
+      } else {
+        const w = dayObj.workout;
+        const qIdx = dayObj.qIdx;
+        box.className = 'day' + (w.done ? ' done' : '');
+        box.dataset.status = w.done ? 'done' : 'pending';
+        if (isToday) box.style.border = '2px solid var(--accent)';
+
+        const topContent = document.createElement('div');
+        const top = document.createElement('div');
+        top.className = 'row between';
+        const h = document.createElement('h3');
+        h.textContent = dateLabel;
+        const tag = document.createElement('span');
+        tag.className = 'tag' + (w.isSim ? ' sim' : '');
+        tag.textContent = w.title;
+        top.append(h, tag);
+        topContent.appendChild(top);
+
+        const check = document.createElement('label');
+        check.className = 'check';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!w.done;
+        cb.addEventListener('change', () => {
+          state.queue[qIdx].done = cb.checked;
+          save();
+          render();
+        });
+        check.append(cb, document.createTextNode('Treino concluído'));
+        topContent.appendChild(check);
+
+        const desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = w.text;
+        topContent.appendChild(desc);
+
+        if (w.result) {
+          const resBadge = document.createElement('div');
+          resBadge.style.cssText = 'font-size:12px;background:#eef2ff;color:#1e3a8a;padding:6px 8px;border-radius:8px;margin-top:6px;font-weight:600';
+          resBadge.textContent = '📊 Marca registrada: ' + w.result;
+          topContent.appendChild(resBadge);
+        }
+
+        box.appendChild(topContent);
+
+        const bottomContent = document.createElement('div');
+
+        if (!w.done) {
+          const actBar = document.createElement('div');
+          actBar.className = 'actions-bar';
+
+          const btnPush = document.createElement('button');
+          btnPush.className = 'secondary sm';
+          btnPush.title = 'Não consegui treinar hoje: empurra este e os próximos treinos em 1 dia';
+          btnPush.textContent = '⏭️ Adiar 1 dia';
+          btnPush.addEventListener('click', () => pushWorkoutForward(qIdx));
+
+          const btnSwap = document.createElement('button');
+          btnSwap.className = 'secondary sm';
+          btnSwap.title = 'Não deu para fazer este específico: troca com o próximo treino';
+          btnSwap.textContent = '🔄 Trocar c/ próximo';
+          btnSwap.addEventListener('click', () => swapWithNext(qIdx));
+
+          actBar.append(btnPush, btnSwap);
+          bottomContent.appendChild(actBar);
+        }
+
+        const edit = document.createElement('details');
+        edit.style.marginTop = '8px';
+        const es = document.createElement('summary');
+        es.textContent = 'Editar treino / registrar marca';
+        edit.appendChild(es);
+
+        const ta = document.createElement('textarea');
+        ta.value = w.text;
+        ta.addEventListener('input', () => {
+          state.queue[qIdx].text = ta.value;
+          desc.textContent = ta.value;
+          save();
+        });
+
+        const result = document.createElement('textarea');
+        result.placeholder = 'Ex.: 8 barras | 1.600m em 7m15s | 2.400m em 11m20s | 100m nado em 1m58s...';
+        result.value = w.result || '';
+        result.addEventListener('change', () => {
+          state.queue[qIdx].result = result.value;
+          save();
+          render();
+        });
+
+        edit.append(ta, result);
+        bottomContent.appendChild(edit);
+        box.appendChild(bottomContent);
+      }
+
+      grid.appendChild(box);
+    });
+
+    det.appendChild(grid);
+    root.appendChild(det);
+  });
+
+  applyFilter();
+  updateStats(days);
+}
+
+function applyFilter() {
+  const f = document.getElementById('filter').value;
+  document.querySelectorAll('.day').forEach(x => {
+    if (f === 'all') {
+      x.classList.remove('hidden');
+    } else if (f === 'done') {
+      x.classList.toggle('hidden', x.dataset.status !== 'done');
+    } else if (f === 'pending') {
+      x.classList.toggle('hidden', x.dataset.status !== 'pending');
+    }
+  });
+}
+
+function updateStats(days) {
+  const total = state.queue.length;
+  const done = state.queue.filter(x => x.done).length;
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+  const p = Math.round((done / total) * 100);
+  document.getElementById('percent').textContent = p + '%';
+  document.getElementById('bar').style.width = p + '%';
+
+  if (days && days.length) {
+    const startD = fmtFull(days[0].date);
+    const workoutDays = days.filter(d => d.type === 'workout');
+    const endD = workoutDays.length ? fmtFull(workoutDays[workoutDays.length - 1].date) : fmtFull(days[days.length - 1].date);
+    document.getElementById('range').textContent = `Previsão do ciclo: ${startD} até ${endD}`;
+  }
+}
+
+load();
+document.getElementById('start').value = state.start || new Date().toISOString().slice(0, 10);
+document.getElementById('tafDate').value = state.tafDate || '';
+document.getElementById('goal').value = state.goal || '';
+document.getElementById('generalNotes').value = state.notes || '';
+
+document.getElementById('start').addEventListener('change', () => { save(); render(); });
+document.getElementById('tafDate').addEventListener('change', () => { save(); });
+document.getElementById('goal').addEventListener('input', save);
+document.getElementById('generalNotes').addEventListener('input', save);
+document.getElementById('filter').addEventListener('change', applyFilter);
+document.getElementById('undoBtn').addEventListener('click', undo);
+
+document.getElementById('todayBtn').addEventListener('click', () => {
+  const todayCard = [...document.querySelectorAll('.day h3')].find(h => h.textContent.includes('HOJE'));
+  if (todayCard) {
+    const weekDetails = todayCard.closest('details.week');
+    if (weekDetails) weekDetails.open = true;
+    todayCard.closest('.day').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    showToast('A data de hoje está fora do período atual do calendário.');
+  }
+});
+
+document.getElementById('expandBtn').addEventListener('click', () => {
+  const all = [...document.querySelectorAll('.week')];
+  const shouldOpen = all.some(x => !x.open);
+  all.forEach(x => x.open = shouldOpen);
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  save();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup-taf-cfo2027-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+
+document.getElementById('importFile').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const imported = JSON.parse(evt.target.result);
+      if (imported && Array.isArray(imported.queue)) {
+        state = imported;
+        document.getElementById('start').value = state.start || '';
+        document.getElementById('tafDate').value = state.tafDate || '';
+        document.getElementById('goal').value = state.goal || '';
+        document.getElementById('generalNotes').value = state.notes || '';
+        save();
+        render();
+        showToast('Backup restaurado com sucesso!');
+      } else {
+        showToast('Arquivo de backup inválido.');
+      }
+    } catch (err) {
+      showToast('Erro ao ler o arquivo JSON.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm('Deseja resetar todos os treinos e marcações para o plano original?')) {
+    pushUndo();
+    state.queue = buildDefaultQueue();
+    save();
+    render();
+    showToast('Plano restaurado para o original.');
+  }
+});
+
+state.start = document.getElementById('start').value;
+save();
+render();
+</script>
+</body>
+</html>
