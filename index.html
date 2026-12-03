@@ -61,7 +61,10 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}.wee
      <input id="start" type="date">
    </div>
    <div>
-     <label for="tafDate">Data prevista do TAF (opcional)</label>
+     <div class="row between" style="margin:10px 0 5px">
+       <label for="tafDate" style="margin:0">Data prevista do TAF</label>
+       <button type="button" class="secondary sm" id="clearTafBtn" style="padding:3px 8px;font-size:11px">Limpar</button>
+     </div>
      <input id="tafDate" type="date">
    </div>
  </div>
@@ -186,12 +189,30 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0;font-size:13px}.wee
 const KEY = 'meuTAF_CFO2027_v2';
 
 const baseWorkouts = [
-  ["Barra (7+ / 5+) + Remador (40/35)", "Barra fixa (pegada pronada): 4×5–8 reps (meta mínima CBMPB 7 / PMPB 5+; deixe 1–2 reps na reserva).\nRemada curvada ou australiana: 3×10.\nAbdominal remador cronometrado: 3×30–40 reps em 1 min (alvo 40 CBMPB / 35 PMPB).\nPrancha isométrica: 3×40 s."],
-  ["Velocidade (50m/100m) + Salto", "Aquecimento 12 min + mobilidade dinâmica.\nEducativos de corrida: 3×20 m.\nTiros de velocidade: 4×50 m (alvo ≤9s) + 3×100 m (alvo ≤15s, descanso 2 min entre tiros).\nSalto em distância: 4×3 saltos técnicos (alvo 3,70 m)."],
-  ["Natação 100m + Core", "Aquecimento: 100 m crawl leve.\nRitmo e resistência: 6×50 m + 2×100 m em ritmo de prova (alvo ≤2min10s nos 100 m, descanso 45–60s).\nFinalização: 100 m solto.\nCore: Prancha lateral 3×30 s/lado + abdominal remador 2×25 reps."],
-  ["Força de Pernas + Impulsão", "Agachamento livre ou goblet: 4×8.\nAfundo ou passada: 3×10 cada perna.\nMesa flexora / Stiff: 3×12.\nPanturrilha em pé: 4×15.\nImpulsão horizontal / vertical: 4×4 saltos focando projeção à frente."],
-  ["Corrida 1.600m e 2.400m", "Aquecimento 5 min trote leve.\nBloco principal: 1.600 m em ritmo progressivo (alvo ≤7min40s) + trote/caminhada 3 min + ritmo contínuo de 2.400 m (alvo ≤12min).\nDesaquecimento: 5 min caminhada + alongamento de panturrilha/posterior."],
-  ["Técnica Específica + Rec. Ativa", "Sessão regenerativa (sem fadiga):\n20 min bicicleta ergométrica ou caminhada leve.\nPrática técnica de saída de 50m/100m, virada de natação ou pegada limpa na barra (3×3 reps rápidas).\nMobilidade de ombros, tornozelos, quadril e coluna."]
+  ["Barra (7+ / 5+) + Remador (40/35)", "Barra fixa (pegada pronada): 4×5–8 reps (meta mínima CBMPB 7 / PMPB 5+; deixe 1–2 reps na reserva).
+Remada curvada ou australiana: 3×10.
+Abdominal remador cronometrado: 3×30–40 reps em 1 min (alvo 40 CBMPB / 35 PMPB).
+Prancha isométrica: 3×40 s."],
+  ["Velocidade (50m/100m) + Salto", "Aquecimento 12 min + mobilidade dinâmica.
+Educativos de corrida: 3×20 m.
+Tiros de velocidade: 4×50 m (alvo ≤9s) + 3×100 m (alvo ≤15s, descanso 2 min entre tiros).
+Salto em distância: 4×3 saltos técnicos (alvo 3,70 m)."],
+  ["Natação 100m + Core", "Aquecimento: 100 m crawl leve.
+Ritmo e resistência: 6×50 m + 2×100 m em ritmo de prova (alvo ≤2min10s nos 100 m, descanso 45–60s).
+Finalização: 100 m solto.
+Core: Prancha lateral 3×30 s/lado + abdominal remador 2×25 reps."],
+  ["Força de Pernas + Impulsão", "Agachamento livre ou goblet: 4×8.
+Afundo ou passada: 3×10 cada perna.
+Mesa flexora / Stiff: 3×12.
+Panturrilha em pé: 4×15.
+Impulsão horizontal / vertical: 4×4 saltos focando projeção à frente."],
+  ["Corrida 1.600m e 2.400m", "Aquecimento 5 min trote leve.
+Bloco principal: 1.600 m em ritmo progressivo (alvo ≤7min40s) + trote/caminhada 3 min + ritmo contínuo de 2.400 m (alvo ≤12min).
+Desaquecimento: 5 min caminhada + alongamento de panturrilha/posterior."],
+  ["Técnica Específica + Rec. Ativa", "Sessão regenerativa (sem fadiga):
+20 min bicicleta ergométrica ou caminhada leve.
+Prática técnica de saída de 50m/100m, virada de natação ou pegada limpa na barra (3×3 reps rápidas).
+Mobilidade de ombros, tornozelos, quadril e coluna."]
 ];
 
 const phases = [
@@ -211,6 +232,8 @@ const phases = [
 
 let state = { start: '', tafDate: '', goal: '', notes: '', queue: [] };
 let undoStack = [];
+let openWeeks = new Set();
+let hasInitializedOpenWeeks = false;
 
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -432,12 +455,24 @@ function render() {
 
   const todayStr = new Date().toDateString();
 
+  if (!hasInitializedOpenWeeks) {
+    openWeeks.clear();
+    weeks.forEach((weekDays, wIdx) => {
+      if (weekDays.some(d => d.date.toDateString() === todayStr)) {
+        openWeeks.add(wIdx);
+      }
+    });
+    hasInitializedOpenWeeks = true;
+  }
+
   weeks.forEach((weekDays, wIdx) => {
     const det = document.createElement('details');
     det.className = 'card week';
-
-    const hasToday = weekDays.some(d => d.date.toDateString() === todayStr);
-    det.open = hasToday;
+    det.open = openWeeks.has(wIdx);
+    det.addEventListener('toggle', () => {
+      if (det.open) openWeeks.add(wIdx);
+      else openWeeks.delete(wIdx);
+    });
 
     const sum = document.createElement('summary');
     const firstD = fmt(weekDays[0].date);
@@ -621,7 +656,17 @@ document.getElementById('tafDate').value = state.tafDate || '';
 document.getElementById('goal').value = state.goal || '';
 document.getElementById('generalNotes').value = state.notes || '';
 
-document.getElementById('start').addEventListener('change', () => { save(); render(); });
+document.getElementById('clearTafBtn').addEventListener('click', () => {
+  document.getElementById('tafDate').value = '';
+  save();
+  showToast('Data prevista do TAF removida.');
+});
+
+document.getElementById('start').addEventListener('change', () => {
+  hasInitializedOpenWeeks = false;
+  save();
+  render();
+});
 document.getElementById('tafDate').addEventListener('change', () => { save(); });
 document.getElementById('goal').addEventListener('input', save);
 document.getElementById('generalNotes').addEventListener('input', save);
@@ -632,7 +677,12 @@ document.getElementById('todayBtn').addEventListener('click', () => {
   const todayCard = [...document.querySelectorAll('.day h3')].find(h => h.textContent.includes('HOJE'));
   if (todayCard) {
     const weekDetails = todayCard.closest('details.week');
-    if (weekDetails) weekDetails.open = true;
+    if (weekDetails) {
+      weekDetails.open = true;
+      const allWeeks = [...document.querySelectorAll('.week')];
+      const wIndex = allWeeks.indexOf(weekDetails);
+      if (wIndex >= 0) openWeeks.add(wIndex);
+    }
     todayCard.closest('.day').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } else {
     showToast('A data de hoje está fora do período atual do calendário.');
@@ -642,7 +692,11 @@ document.getElementById('todayBtn').addEventListener('click', () => {
 document.getElementById('expandBtn').addEventListener('click', () => {
   const all = [...document.querySelectorAll('.week')];
   const shouldOpen = all.some(x => !x.open);
-  all.forEach(x => x.open = shouldOpen);
+  openWeeks.clear();
+  all.forEach((x, idx) => {
+    x.open = shouldOpen;
+    if (shouldOpen) openWeeks.add(idx);
+  });
 });
 
 document.getElementById('exportBtn').addEventListener('click', () => {
@@ -668,6 +722,7 @@ document.getElementById('importFile').addEventListener('change', (e) => {
       const imported = JSON.parse(evt.target.result);
       if (imported && Array.isArray(imported.queue)) {
         state = imported;
+        hasInitializedOpenWeeks = false;
         document.getElementById('start').value = state.start || '';
         document.getElementById('tafDate').value = state.tafDate || '';
         document.getElementById('goal').value = state.goal || '';
@@ -689,6 +744,7 @@ document.getElementById('importFile').addEventListener('change', (e) => {
 document.getElementById('resetBtn').addEventListener('click', () => {
   if (confirm('Deseja resetar todos os treinos e marcações para o plano original?')) {
     pushUndo();
+    hasInitializedOpenWeeks = false;
     state.queue = buildDefaultQueue();
     save();
     render();
